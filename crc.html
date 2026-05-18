@@ -1,0 +1,146 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    
+    <!-- SEO සජීවීව වෙනස් වන Meta Tags -->
+    <title>Live Cricket Score | Sri Lanka Matches</title>
+    <meta name="description" content="Get the fastest live cricket score updates, ball by ball commentary and full scorecard here.">
+    
+    <style>
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background-color: #f4f7f6;
+            margin: 0;
+            padding: 20px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+        }
+        h1 {
+            color: #0d1b2a;
+        }
+        .container {
+            width: 100%;
+            max-width: 600px;
+        }
+        /* මැච් කාඩ් එකේ ස්ටයිල් එක */
+        .match-card {
+            background-color: #ffffff;
+            border-radius: 12px;
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.1);
+            padding: 20px;
+            margin-bottom: 20px;
+            border-left: 6px solid #e63946; /* Live නිසා රතු පාට බාර් එකක් */
+        }
+        .match-status {
+            font-size: 12px;
+            text-transform: uppercase;
+            font-weight: bold;
+            color: #e63946;
+            margin-bottom: 10px;
+        }
+        .teams {
+            font-size: 20px;
+            font-weight: bold;
+            color: #1d3557;
+            margin-bottom: 10px;
+        }
+        .score {
+            font-size: 24px;
+            font-weight: bold;
+            color: #457b9d;
+            margin-bottom: 10px;
+        }
+        .note {
+            font-size: 14px;
+            font-style: italic;
+            color: #6c757d;
+        }
+        .refresh-text {
+            font-size: 12px;
+            color: #a8dadc;
+            text-align: right;
+        }
+    </style>
+</head>
+<body>
+
+    <h1>🏏 Live Cricket Score Hub</h1>
+    <p>ස්කෝර් එක හැම තත්පර 15කට සැරයක්ම ඔටෝ රිෆ්‍රෙෂ් වෙනවා.</p>
+
+    <div class="container" id="match-container">
+        <!-- JavaScript මඟින් ලයිව් ස්කෝර්ස් මෙතනට ඇතුළත් කරයි -->
+        <p style="text-align: center;">Loading live matches...</p>
+    </div>
+
+    <script>
+        // API ලින්ක් එක (දැනට ටෙස්ට් කරන්න Dummy API එකක් දාලා තියෙන්නේ)
+        // ඔයා සැබෑ API එකක් ගත්තම මේ URL එක වෙනස් කරන්න.
+        const API_URL = "https://api.cricapi.com/v1/cricScore?apikey=YOUR_ACTUAL_API_KEY"; 
+        
+        // ටෙස්ට් කරලා බලන්න විතරක් පාවිච්චි කරන Fake Data (API එක වැඩ නැති උනොත් පේන්න)
+        const fakeData = [
+            {
+                matchType: "t20",
+                t1: "Sri Lanka",
+                t2: "India",
+                t1s: "175/4 (18.2)",
+                t2s: "Yet to bat",
+                status: "Sri Lanka opt to bat. Pathum Nissanka 78(45)*"
+            }
+        ];
+
+        // API එකෙන් Data ගන්න ෆන්ක්ෂන් එක
+        async function fetchLiveScores() {
+            try {
+                // සැබෑ API එකක් පාවිච්චි කරද්දී මේ Lines 2කේ ඉස්සරහා තියෙන // අයින් කරන්න
+                // const response = await fetch(API_URL);
+                // const result = await response.json();
+                // const matches = result.data; 
+
+                // දැනට API Key එකක් නැති නිසා අපේ Fake Data ටික පෙන්නනවා
+                const matches = fakeData; 
+
+                const container = document.getElementById("match-container");
+                container.innerHTML = ""; // කලින් තිබ්බ ඒවා අයින් කරනවා
+
+                if(!matches || matches.length === 0) {
+                    container.innerHTML = "<p>No live matches at the moment.</p>";
+                    return;
+                }
+
+                // හැම මැච් එකකටම වෙන වෙනම Card එකක් හදනවා
+                matches.forEach(match => {
+                    const card = document.createElement("div");
+                    card.className = "match-card";
+
+                    card.innerHTML = `
+                        <div class="match-status">🔴 LIVE - ${match.matchType.toUpperCase()}</div>
+                        <div class="teams">${match.t1} vs ${match.t2}</div>
+                        <div class="score">${match.t1}: ${match.t1s || '0/0 (0)'}</div>
+                        <div class="score">${match.t2}: ${match.t2s || '0/0 (0)'}</div>
+                        <div class="note">${match.status}</div>
+                    `;
+                    container.appendChild(card);
+                    
+                    // SEO ටයිටල් එක ලයිව් මැච් එක අනුව ඔටෝ වෙනස් කිරීම
+                    document.title = LIVE: ${match.t1} vs ${match.t2} Scorecard;
+                });
+
+            } catch (error) {
+                console.error("Error fetching scores:", error);
+                document.getElementById("match-container").innerHTML = "<p>Error loading scores. Retrying...</p>";
+            }
+        }
+
+        // මුලින්ම පේජ් එක ලෝඩ් වෙද්දී රන් වෙනවා
+        fetchLiveScores();
+
+        // හැම තත්පර 15කට සැරයක්ම API එක රන් කරලා ස්කෝර් එක අප්ඩේට් කරනවා (Auto Refresh)
+        setInterval(fetchLiveScores, 15000); 
+    </script>
+
+</body>
+</html>
